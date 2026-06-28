@@ -1,0 +1,73 @@
+plugins {
+	// 1. Dùng ID chuẩn và set cứng version 1.17 để tránh lỗi thiếu biến
+	id 'fabric-loom' version '1.17-SNAPSHOT'
+	id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+base { archivesName = "reconnect-server" }
+
+repositories {
+	// Để trống theo đúng template
+}
+
+loom {
+	splitEnvironmentSourceSets()
+
+	mods {
+		// Tên này phải giống hệt với "id" khai báo trong fabric.mod.json
+		"reconnect-server" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+
+	// 2. Trả về từ điển Yarn để không bị lỗi các class của UI
+	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+	// 3. Khớp đúng tên biến fabric_version có trong gradle.properties của bạn
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 21
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}
+
+jar {
+	def projectName = project.name
+	inputs.property "projectName", projectName
+
+	from("LICENSE") {
+		rename { "${it}_$projectName"}
+	}
+}
+
+publishing {
+	publications {
+		create("mavenJava", MavenPublication) {
+			from components.java
+		}
+	}
+}

@@ -1,0 +1,38 @@
+{
+	"schemaVersion": 1,
+	"id": "reconnect-server",
+	"version": "${version}",
+	"name": "Reconnect Server",
+	"description": "Thay thế nút Quay lại thành Kết Nối Lại.",
+	"authors": [
+		"Me!"
+	],
+	"contact": {
+		"homepage": "https://fabricmc.net/",
+		"sources": "https://github.com/FabricMC/fabric-example-mod"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/reconnect-server/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"ui.reconnect.ReconnectServer"
+		],
+		"client": [
+			"ui.reconnect.client.ReconnectServerClient"
+		]
+	},
+	"mixins": [
+		"reconnect-server.mixins.json",
+		{
+			"config": "reconnect-server.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.19.3",
+		"minecraft": "~1.21.1",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
